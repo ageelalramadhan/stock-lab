@@ -5,6 +5,21 @@
   if (!box || !C || !C.cells) { if (box) box.hidden = true; return; }
   const tip = document.getElementById("tip");
   const SHORT = { "Information Technology": "Technology", "Consumer Discretionary": "Discretionary", "Consumer Staples": "Staples", "Communication Services": "Communication" };
+  // The fund you can buy in Germany for each category (UCITS funds). Search the ISIN in your broker's app.
+  // SPDR ones follow the same index as the US fund on the line; real estate has no SPDR twin, so Invesco's fund with the same index.
+  const EU = {
+    "Information Technology": ["SPDR S&P U.S. Technology Select Sector UCITS ETF", "IE00BWBXM948"],
+    "Financials": ["SPDR S&P U.S. Financials Select Sector UCITS ETF", "IE00BWBXM500"],
+    "Health Care": ["SPDR S&P U.S. Health Care Select Sector UCITS ETF", "IE00BWBXM617"],
+    "Consumer Discretionary": ["SPDR S&P U.S. Consumer Discretionary Select Sector UCITS ETF", "IE00BWBXM278"],
+    "Consumer Staples": ["SPDR S&P U.S. Consumer Staples Select Sector UCITS ETF", "IE00BWBXM385"],
+    "Energy": ["SPDR S&P U.S. Energy Select Sector UCITS ETF", "IE00BWBXM492"],
+    "Industrials": ["SPDR S&P U.S. Industrials Select Sector UCITS ETF", "IE00BWBXM724"],
+    "Materials": ["SPDR S&P U.S. Materials Select Sector UCITS ETF", "IE00BWBXM831"],
+    "Utilities": ["SPDR S&P U.S. Utilities Select Sector UCITS ETF", "IE00BWBXMB69"],
+    "Communication Services": ["SPDR S&P U.S. Communication Services Select Sector UCITS ETF", "IE00BFWFPX50"],
+    "Real Estate": ["Invesco Real Estate S&P US Select Sector UCITS ETF", "IE00BYM8JD58"],
+  };
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const pct = (x, d) => (x >= 0 ? "+" : "") + (x * 100).toFixed(d == null ? 1 : d) + "%";
   // real euros: 100 euros become dollars at the start and euros again at the end, at the real exchange rates.
@@ -39,9 +54,12 @@
       <span>Every number here is counted from real closing prices (Yahoo Finance). Nothing on this line is a forecast.</span>
       <span><b>Thick line</b>: the middle company of that category.</span><span>Inside a category the most traded companies are on the left. Click a bar to open that company.</span>
       <span><b>5 years and Max</b> use today's list of companies. Companies that were removed are missing, and newer companies without the full history are left out, so long periods look better than they really were.</span>
-      <span><b>Category funds</b> (second line): each one is a real US fund holding that category's companies, with big companies counting more. When a fund and the line above disagree, a few giants moved differently from the rest. These US funds are not sold to private investors in Germany. Similar funds are (see your research report).</span>
+      <span><b>Category funds</b> (second line): each one is a real US fund holding that category's companies, with big companies counting more. When a fund and the line above disagree, a few giants moved differently from the rest. These US funds are not sold to private investors in Germany. <b>Under each one is the ISIN of its twin you can buy in Germany</b>: search it in your broker's app. Click a fund bar to copy it.</span>
       <span><b>${CUR}100 became</b>: ${FX ? "100 euros changed into dollars at the start, shared equally between all companies of that category, and changed back into euros at the end, at the real exchange rates. So it includes how the dollar moved against the euro. The percent above it is the price change in dollars, so the two can point in different directions." : "100 dollars shared equally between all companies of that category at the start, and what they would be worth at the end."} Counted from prices that include paid dividends. No fees or taxes.</span></div>
-    <p class="lead" id="sig-money" style="margin-top:8px"></p>`;
+    <p class="lead" id="sig-money" style="margin-top:8px"></p>
+    <details class="eu-funds"><summary>Buy a whole category in Germany: names to search</summary>
+      <p class="muted small">Same category as the US fund on the line. Tap an ISIN to copy it, then paste it into your broker's search. Not every broker offers every fund.</p>
+      <div class="eu-list">${Object.keys(EU).sort().map((k) => `<div><span>${SHORT[k] || k}</span><span>${EU[k][0]}</span><button class="eu-isin" data-isin="${EU[k][1]}">${EU[k][1]}</button></div>`).join("")}</div></details>`;
   const cv = box.querySelector("#sig"), wrap = box.querySelector("#sig-wrap");
 
   // a company's change for the chosen period. A live price (if one has arrived) replaces last night's price.
@@ -62,7 +80,7 @@
 
   function draw() {
     pending = false;
-    const W = Math.max(900, wrap.clientWidth), AX = 46, AMP = 96, Y = AMP + 14, FUND = funds.length ? 218 : 0, H = Y + AMP + 92 + FUND, dpr = window.devicePixelRatio || 1;
+    const W = Math.max(900, wrap.clientWidth), AX = 46, AMP = 96, Y = AMP + 14, FUND = funds.length ? 250 : 0, H = Y + AMP + 92 + FUND, dpr = window.devicePixelRatio || 1;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
     const g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
     const UP = css("--up"), DOWN = css("--down"), INK = css("--text-primary"), MUTED = css("--text-muted"), GRID = css("--grid");
@@ -137,6 +155,7 @@
         g.font = "800 15px system-ui, sans-serif"; g.fillStyle = shownV >= 0 ? UP : DOWN; g.fillText(pct(shownV), cx, Y2 + A2 + 36);
         g.font = "12px system-ui, sans-serif"; g.fillStyle = MUTED; g.fillText(CUR + "100 became", cx, Y2 + A2 + 51);
         g.font = "800 14px system-ui, sans-serif"; const fe = 100 * (1 + shownV) * fxf(); g.fillStyle = fe >= 100 ? UP : DOWN; g.fillText(eur(fe), cx, Y2 + A2 + 66);
+        if (EU[grp.nm]) { g.font = "600 " + (sw < 84 ? 9.5 : 11) + "px ui-monospace, Menlo, monospace"; g.fillStyle = INK; g.fillText(EU[grp.nm][1], cx, Y2 + A2 + 90); g.font = "11px system-ui, sans-serif"; g.fillStyle = MUTED; g.fillText("buy in DE (ISIN)", cx, Y2 + A2 + 104); }
       });
       g.fillStyle = INK; g.fillRect(AX, Y2 - 1, W - AX, 2);
     }
@@ -178,12 +197,15 @@
     if (was !== hover) draw();
     cv.style.cursor = h ? "pointer" : "default";
     if (!h || !tip) { if (tip) tip.hidden = true; return; }
-    if (h.fund) tip.innerHTML = `<b>${h.c.s}: ${h.c.sec} fund</b><div><span>A US fund that holds this category's S&P 500 companies</span><span></span></div><div><span>Change, ${PERIODS[period][0].toLowerCase()}</span><span>${pct(h.v)}</span></div><div><span>Last close</span><span>$${h.c.px.toFixed(2)}</span></div>` + (live[h.c.s] ? `<div><span>Live price</span><span>$${live[h.c.s].p.toFixed(2)}</span></div>` : "");
+    if (h.fund) tip.innerHTML = `<b>${h.c.s}: ${h.c.sec} fund</b><div><span>A US fund that holds this category's S&P 500 companies</span><span></span></div>` + (EU[h.c.sec] ? `<div><span>In Germany: ${EU[h.c.sec][0]}</span><span></span></div><div><span>ISIN (click to copy)</span><span>${EU[h.c.sec][1]}</span></div>` : "") + `<div><span>Change, ${PERIODS[period][0].toLowerCase()}</span><span>${pct(h.v)}</span></div><div><span>Last close</span><span>$${h.c.px.toFixed(2)}</span></div>` + (live[h.c.s] ? `<div><span>Live price</span><span>$${live[h.c.s].p.toFixed(2)}</span></div>` : "");
     else tip.innerHTML = `<b>${h.c.n} (${h.c.s})</b><div><span>${h.c.sec}</span><span></span></div><div><span>Price change, ${PERIODS[period][0].toLowerCase()}</span><span>${pct(h.v)}</span></div>` + (live[h.c.s] ? `<div><span>Live price</span><span>$${live[h.c.s].p.toFixed(2)}</span></div>` : "");
     tip.hidden = false; tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 14) + "px"; tip.style.top = e.clientY + 14 + "px";
   });
   cv.addEventListener("mouseleave", () => { hover = null; if (tip) tip.hidden = true; draw(); });
-  cv.addEventListener("click", (e) => { const h = at(e); if (h && !h.fund && window.STOCKLAB_OPEN) { if (tip) tip.hidden = true; window.STOCKLAB_OPEN(h.c.s); } });
+  const copy = (isin, el) => { try { navigator.clipboard.writeText(isin); } catch (_) {} if (el) { const t = el.textContent; el.textContent = "Copied"; setTimeout(() => { el.textContent = t; }, 1200); } };
+  box.querySelectorAll(".eu-isin").forEach((b) => { b.onclick = () => copy(b.dataset.isin, b); });
+  cv.addEventListener("click", (e) => { const h = at(e); if (h && h.fund && EU[h.c.sec]) { copy(EU[h.c.sec][1]); if (tip) { tip.innerHTML = `<b>Copied ${EU[h.c.sec][1]}</b><div><span>Paste it into your broker's search</span><span></span></div>`; tip.hidden = false; } return; }
+    if (h && !h.fund && window.STOCKLAB_OPEN) { if (tip) tip.hidden = true; window.STOCKLAB_OPEN(h.c.s); } });
   if (window.STOCKLAB_PERIOD) window.STOCKLAB_PERIOD.mount();
   window.addEventListener("stocklab-period", (e) => {   // the cell and the line always show the same period
     if (!PERIODS[e.detail.key]) return;
