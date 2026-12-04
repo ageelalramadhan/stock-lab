@@ -59,7 +59,7 @@
     <p class="lead" id="sig-money" style="margin-top:8px"></p>
     <details class="eu-funds"><summary>Buy a whole category in Germany: names to search</summary>
       <p class="muted small">Same category as the US fund on the line. Tap an ISIN to copy it, then paste it into your broker's search. Not every broker offers every fund.</p>
-      <div class="eu-list">${Object.keys(EU).sort().map((k) => `<div><span>${SHORT[k] || k}</span><span>${EU[k][0]}</span><button class="eu-isin" data-isin="${EU[k][1]}">${EU[k][1]}</button></div>`).join("")}</div></details>`;
+      <div class="eu-list">${Object.keys(EU).sort().map((k) => `<div><span>${SHORT[k] || k}</span><span>${EU[k][0]}</span><span class="eu-isin" data-isin="${EU[k][1]}">${EU[k][1]}</span><button class="eu-copy" data-isin="${EU[k][1]}">Copy</button></div>`).join("")}</div></details>`;
   const cv = box.querySelector("#sig"), wrap = box.querySelector("#sig-wrap");
 
   // a company's change for the chosen period. A live price (if one has arrived) replaces last night's price.
@@ -202,8 +202,19 @@
     tip.hidden = false; tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 14) + "px"; tip.style.top = e.clientY + 14 + "px";
   });
   cv.addEventListener("mouseleave", () => { hover = null; if (tip) tip.hidden = true; draw(); });
-  const copy = (isin, el) => { try { navigator.clipboard.writeText(isin); } catch (_) {} if (el) { const t = el.textContent; el.textContent = "Copied"; setTimeout(() => { el.textContent = t; }, 1200); } };
-  box.querySelectorAll(".eu-isin").forEach((b) => { b.onclick = () => copy(b.dataset.isin, b); });
+  // copying: the old browser way first (works on phones and plain http), then the new clipboard way
+  const oldCopy = (txt) => { const t = document.createElement("textarea"); t.value = txt; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.top = "0"; t.style.opacity = "0"; document.body.appendChild(t);
+    t.focus(); t.select(); t.setSelectionRange(0, txt.length); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} t.remove(); return ok; };
+  const selectText = (el) => { const r = document.createRange(); r.selectNodeContents(el); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); };
+  const copy = (isin, btn) => {
+    const done = (ok) => { if (!btn) return; btn.textContent = ok ? "Copied" : "Selected, press copy"; setTimeout(() => { btn.textContent = "Copy"; }, 1600); };
+    if (oldCopy(isin)) return done(true);
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(isin).then(() => done(true), () => fallback());
+    else fallback();
+    function fallback() { const el = box.querySelector(`.eu-isin[data-isin="${isin}"]`); const d = box.querySelector(".eu-funds"); if (d) d.open = true; if (el) { el.scrollIntoView({ block: "center" }); selectText(el); } done(false); }
+  };
+  box.querySelectorAll(".eu-copy").forEach((b) => { b.onclick = () => copy(b.dataset.isin, b); });
+  box.querySelectorAll(".eu-isin").forEach((el) => { el.onclick = () => selectText(el); });
   cv.addEventListener("click", (e) => { const h = at(e); if (h && h.fund && EU[h.c.sec]) { copy(EU[h.c.sec][1]); if (tip) { tip.innerHTML = `<b>Copied ${EU[h.c.sec][1]}</b><div><span>Paste it into your broker's search</span><span></span></div>`; tip.hidden = false; } return; }
     if (h && !h.fund && window.STOCKLAB_OPEN) { if (tip) tip.hidden = true; window.STOCKLAB_OPEN(h.c.s); } });
   if (window.STOCKLAB_PERIOD) window.STOCKLAB_PERIOD.mount();

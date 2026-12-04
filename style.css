@@ -463,8 +463,9 @@ b.up, b.down { font-weight: 800; }
 @media (max-width: 1100px) { .cell-grid { grid-template-columns: minmax(0, 1fr) !important; } }
 .eu-funds { margin-top: 10px; font-size: 14px; }
 .eu-funds summary { cursor: pointer; font-weight: 700; color: var(--text-primary); }
-.eu-list > div { display: grid; grid-template-columns: 120px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--grid); }
+.eu-list > div { display: grid; grid-template-columns: 120px 1fr auto auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--grid); }
 .eu-list span:first-child { font-weight: 600; color: var(--text-primary); }
 .eu-list span:nth-child(2) { color: var(--text-secondary); }
-.eu-isin { font: 600 13px ui-monospace, Menlo, monospace; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--grid); background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
-@media (max-width: 600px) { .eu-list > div { grid-template-columns: 1fr auto; } .eu-list span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; font-size: 12px; } }
+.eu-isin { font: 600 13px ui-monospace, Menlo, monospace; color: var(--text-primary); -webkit-user-select: all; user-select: all; cursor: text; }
+.eu-copy { font: 600 13px system-ui, sans-serif; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--grid); background: var(--surface-1); color: var(--text-primary); cursor: pointer; min-width: 64px; }
+@media (max-width: 600px) { .eu-list > div { grid-template-columns: 1fr auto auto; } .eu-list span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; font-size: 12px; } }
