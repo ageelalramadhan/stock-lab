@@ -1,6 +1,6 @@
 {
- "fetched_ts": 1796122528.9748309,
- "fetched": "2026-12-01",
+ "fetched_ts": 1796798712.470399,
+ "fetched": "2026-12-09",
  "members": [
   {
    "symbol": "MMM",
@@ -36,11 +36,6 @@
    "symbol": "AMD",
    "name": "Advanced Micro Devices",
    "sector": "Information Technology"
-  },
-  {
-   "symbol": "AES",
-   "name": "AES Corporation",
-   "sector": "Utilities"
   },
   {
    "symbol": "AFL",
@@ -311,11 +306,6 @@
    "symbol": "BBY",
    "name": "Best Buy",
    "sector": "Consumer Discretionary"
-  },
-  {
-   "symbol": "TECH",
-   "name": "Bio-Techne",
-   "sector": "Health Care"
   },
   {
    "symbol": "BIIB",
@@ -1973,6 +1963,11 @@
    "sector": "Financials"
   },
   {
+   "symbol": "RKT",
+   "name": "Rocket Companies",
+   "sector": "Financials"
+  },
+  {
    "symbol": "ROK",
    "name": "Rockwell Automation",
    "sector": "Industrials"
@@ -2041,6 +2036,11 @@
    "symbol": "NOW",
    "name": "ServiceNow",
    "sector": "Information Technology"
+  },
+  {
+   "symbol": "SN",
+   "name": "SharkNinja",
+   "sector": "Consumer Discretionary"
   },
   {
    "symbol": "SHW",
