@@ -1,6 +1,6 @@
 {
- "fetched_ts": 1797414646.5237074,
- "fetched": "2026-12-16",
+ "fetched_ts": 1798079925.234344,
+ "fetched": "2026-12-24",
  "members": [
   {
    "symbol": "MMM",
@@ -66,11 +66,6 @@
    "symbol": "ALB",
    "name": "Albemarle Corporation",
    "sector": "Materials"
-  },
-  {
-   "symbol": "ARE",
-   "name": "Alexandria Real Estate Equities",
-   "sector": "Real Estate"
   },
   {
    "symbol": "ALGN",
@@ -486,6 +481,11 @@
    "symbol": "CHTR",
    "name": "Charter Communications",
    "sector": "Communication Services"
+  },
+  {
+   "symbol": "LNG",
+   "name": "Cheniere Energy",
+   "sector": "Energy"
   },
   {
    "symbol": "CVX",
@@ -1603,11 +1603,6 @@
    "sector": "Financials"
   },
   {
-   "symbol": "MOS",
-   "name": "Mosaic Company (The)",
-   "sector": "Materials"
-  },
-  {
    "symbol": "MSI",
    "name": "Motorola Solutions",
    "sector": "Information Technology"
@@ -1971,6 +1966,11 @@
    "symbol": "ROK",
    "name": "Rockwell Automation",
    "sector": "Industrials"
+  },
+  {
+   "symbol": "ROIV",
+   "name": "Roivant Sciences",
+   "sector": "Health Care"
   },
   {
    "symbol": "ROL",
